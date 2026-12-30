@@ -176,7 +176,9 @@ class FFProbe
     public function isValid($pathfile)
     {
         try {
-            return $this->format($pathfile)->get('duration') > 0;
+            $duration = $this->format($pathfile)->get('duration');
+
+            return is_numeric($duration) && $duration > 0;
         } catch (\Exception $e) {
             // complete invalid data
             return false;
