@@ -8,6 +8,22 @@ use Spatie\TemporaryDirectory\TemporaryDirectory;
 
 class ConcatTest extends AbstractMediaTestCase
 {
+    public function testConcatAudioOnly()
+    {
+        $driver = $this->getFFMpegDriverMock();
+        $driver->method('getConfiguration')->willReturn($this->getConfigurationMock());
+        $driver->expects($this->once())->method('command')->with($this->callback(function ($commands) {
+            $this->assertContains('[0:a:0] [1:a:0] concat=n=2:v=0:a=1 [a]', $commands);
+            $this->assertNotContains('[v]', $commands);
+            $this->assertContains('[a]', $commands);
+
+            return true;
+        }));
+
+        $concat = new Concat(['a.mp3', 'b.mp3'], $driver, $this->getFFProbeMock());
+        $concat->saveFromDifferentCodecs(new \FFMpeg\Format\Audio\Mp3(), 'out.mp3');
+    }
+
     public function testGetSources()
     {
         $driver  = $this->getFFMpegDriverMock();
