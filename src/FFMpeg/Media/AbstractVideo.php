@@ -62,6 +62,11 @@ abstract class AbstractVideo extends Audio
         return $this;
     }
 
+    protected function getProgressDuration(): int
+    {
+        return 0;
+    }
+
     /**
      * Exports the video in the desired format, applies registered filters.
      *
@@ -85,7 +90,7 @@ abstract class AbstractVideo extends Audio
 
                 if ($format instanceof ProgressableInterface) {
                     $filters = clone $this->filters;
-                    $duration = 0;
+                    $duration = $this->getProgressDuration();
 
                     // check the filters of the video, and if the video has the ClipFilter then
                     // take the new video duration and send to the

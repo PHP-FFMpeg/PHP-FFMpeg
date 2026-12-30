@@ -42,6 +42,11 @@ class Clip extends Video
         return $this->video;
     }
 
+    protected function getProgressDuration(): int
+    {
+        return $this->duration?->toSeconds() ?? 0;
+    }
+
     /**
      * Return base part of command.
      *
