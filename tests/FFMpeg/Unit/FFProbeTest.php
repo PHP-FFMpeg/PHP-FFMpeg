@@ -5,11 +5,28 @@ namespace Tests\FFMpeg\Unit;
 use Alchemy\BinaryDriver\Configuration;
 use Alchemy\BinaryDriver\ConfigurationInterface;
 use FFMpeg\FFProbe;
+use FFMpeg\FFProbe\DataMapping\Format;
 use Symfony\Component\Cache\CacheItem;
 use Symfony\Component\Process\ExecutableFinder;
 
 class FFProbeTest extends TestCase
 {
+    /**
+     * @dataProvider provideDurations
+     */
+    public function testIsValidRequiresPositiveNumericDuration($duration, $expected)
+    {
+        $ffprobe = $this->createPartialMock(FFProbe::class, ['format']);
+        $ffprobe->method('format')->willReturn(new Format(['duration' => $duration]));
+
+        $this->assertSame($expected, $ffprobe->isValid(__FILE__));
+    }
+
+    public static function provideDurations()
+    {
+        return [['N/A', false], [null, false], ['0', false], ['-1', false], ['0.25', true], [2, true]];
+    }
+
     public function testGetSetParser()
     {
         $ffprobe = new FFProbe($this->getFFProbeDriverMock(), $this->getCacheMock());
