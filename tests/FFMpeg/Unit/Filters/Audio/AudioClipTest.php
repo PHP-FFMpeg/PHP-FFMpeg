@@ -3,7 +3,9 @@
 namespace Tests\FFMpeg\Unit\Filters\Audio;
 
 use FFMpeg\Coordinate\TimeCode;
+use FFMpeg\Filters\Audio\AudioClipFilter;
 use FFMpeg\Filters\Audio\AudioFilters;
+use FFMpeg\Format\AudioInterface;
 use Tests\FFMpeg\Unit\TestCase;
 
 class AudioClipTest extends TestCase
@@ -25,6 +27,19 @@ class AudioClipTest extends TestCase
 
         $filters->clip(TimeCode::fromSeconds(5));
         $this->assertEquals([0 => '-ss', 1 => '00:00:05.00', 2 => '-acodec', 3 => 'copy'], $capturedFilter->apply($audio, $format));
+    }
+
+    public function testClippingRespectsEncodingOptions()
+    {
+        $filter = new AudioClipFilter(TimeCode::fromSeconds(5));
+        $audio = $this->getAudioMock();
+
+        foreach (['getAudioChannels' => 1, 'getAudioKiloBitrate' => 192, 'getAudioCodec' => 'aac'] as $method => $value) {
+            $format = $this->createMock(AudioInterface::class);
+            $format->method($method)->willReturn($value);
+
+            $this->assertSame(['-ss', '00:00:05.00'], $filter->apply($audio, $format));
+        }
     }
 
     public function testClippingWithDuration()
