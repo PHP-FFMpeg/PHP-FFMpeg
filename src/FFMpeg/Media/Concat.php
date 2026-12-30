@@ -190,15 +190,21 @@ class Concat extends AbstractMediaType
         // Set the parameters of the request
         $commands[] = '-filter_complex';
 
+        $audioOnly = $format instanceof AudioInterface && !$format instanceof VideoInterface;
         $complex_filter = '';
         for ($i = 0; $i < $nbSources; ++$i) {
-            $complex_filter .= '['.$i.':v:0] ['.$i.':a:0] ';
+            if (!$audioOnly) {
+                $complex_filter .= '['.$i.':v:0] ';
+            }
+            $complex_filter .= '['.$i.':a:0] ';
         }
-        $complex_filter .= 'concat=n='.$nbSources.':v=1:a=1 [v] [a]';
+        $complex_filter .= 'concat=n='.$nbSources.($audioOnly ? ':v=0:a=1 [a]' : ':v=1:a=1 [v] [a]');
 
         $commands[] = $complex_filter;
-        $commands[] = '-map';
-        $commands[] = '[v]';
+        if (!$audioOnly) {
+            $commands[] = '-map';
+            $commands[] = '[v]';
+        }
         $commands[] = '-map';
         $commands[] = '[a]';
 
