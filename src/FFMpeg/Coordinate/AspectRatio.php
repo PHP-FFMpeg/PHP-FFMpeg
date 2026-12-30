@@ -211,7 +211,7 @@ class AspectRatio
         return $incoming;
     }
 
-    private static function nearestStrategy($incoming)
+    private static function standardRatios()
     {
         $availables = [
             static::AR_4_3 => static::valueFromName(static::AR_4_3),
@@ -235,6 +235,16 @@ class AspectRatio
             static::AR_ROTATED_2_DOT_39 => static::valueFromName(static::AR_ROTATED_2_DOT_39),
         ];
         asort($availables);
+
+        return $availables;
+    }
+
+    private static function nearestStrategy($incoming)
+    {
+        static $standards;
+        $availables = self::class === static::class
+            ? ($standards ??= self::standardRatios())
+            : self::standardRatios();
 
         $previous = $current = null;
 

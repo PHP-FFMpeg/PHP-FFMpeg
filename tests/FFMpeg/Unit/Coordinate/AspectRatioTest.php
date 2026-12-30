@@ -20,6 +20,18 @@ class AspectRatioTest extends TestCase
         $this->assertEquals($calculatedWidth, $ratio->calculateWidth(320, $modulus));
     }
 
+    public function testSubclassUsesItsOwnRatioConstants()
+    {
+        $dimension = new Dimension(1920, 1080);
+        $ratio = new class(1) extends AspectRatio {
+            public const AR_16_9 = self::AR_4_3;
+        };
+
+        $this->assertSame(16 / 9, AspectRatio::create($dimension)->getValue());
+        $this->assertSame(1.85, $ratio::create($dimension)->getValue());
+        $this->assertSame(16 / 9, AspectRatio::create($dimension)->getValue());
+    }
+
     public function provideDimensionsAndExpectedratio()
     {
         return [
