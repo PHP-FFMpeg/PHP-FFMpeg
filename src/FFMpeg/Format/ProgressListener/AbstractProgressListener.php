@@ -249,12 +249,13 @@ abstract class AbstractProgressListener extends EventEmitter implements Listener
             return;
         }
 
-        if (false === $format->has('size') || false === $format->has('duration')) {
+        $duration = $format->get('duration');
+        if (!$format->has('size') || !is_numeric($duration) || $duration <= 0) {
             return;
         }
 
-        $this->duration = (int) $this->duration > 0 ? $this->duration : $format->get('duration');
-        $this->totalSize = $format->get('size') / 1024 * ($this->duration / $format->get('duration'));
+        $this->duration = (int) $this->duration > 0 ? $this->duration : $duration;
+        $this->totalSize = $format->get('size') / 1024 * ($this->duration / $duration);
         $this->initialized = true;
     }
 }
