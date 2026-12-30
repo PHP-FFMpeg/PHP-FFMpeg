@@ -175,17 +175,12 @@ class Concat extends AbstractMediaType
 
         // Prepare the parameters
         $nbSources = 0;
-        $files = [];
 
-        // For each source, check if this is a legit file
-        // and prepare the parameters
         foreach ($this->sources as $videoPath) {
-            $files[] = '-i';
-            $files[] = $videoPath;
+            $commands[] = '-i';
+            $commands[] = $videoPath;
             ++$nbSources;
         }
-
-        $commands = array_merge($commands, $files);
 
         // Set the parameters of the request
         $commands[] = '-filter_complex';
