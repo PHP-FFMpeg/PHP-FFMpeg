@@ -2,7 +2,10 @@
 
 namespace Tests\FFMpeg\Unit\Media;
 
+use FFMpeg\Coordinate\Dimension;
+use FFMpeg\Coordinate\Point;
 use FFMpeg\Exception\RuntimeException;
+use FFMpeg\FFProbe\DataMapping\StreamCollection;
 use FFMpeg\Format\Video\X264;
 use FFMpeg\Media\Video;
 use Mockery;
@@ -102,6 +105,24 @@ class VideoTest extends AbstractStreamableTestCase
         $video = new Video(__FILE__, $driver, $ffprobe);
         $this->expectException('\FFMpeg\Exception\RuntimeException');
         $video->save($format, $outputPathfile);
+    }
+
+    public function testCropAndWatermarkShareOneFilterGraph()
+    {
+        $driver = $this->getFFMpegDriverMock();
+        $driver->method('getConfiguration')->willReturn($this->getConfigurationMock());
+        $ffprobe = $this->getFFProbeMock();
+        $ffprobe->method('streams')->willReturn(new StreamCollection());
+        $video = new Video(__FILE__, $driver, $ffprobe);
+        $video->filters()
+            ->crop(new Point(0, 0), new Dimension(320, 180))
+            ->watermark(__FILE__);
+
+        $command = $video->getFinalCommand((new X264())->setPasses(1), 'out.mp4')[0];
+
+        $this->assertStringNotContainsString('-filter:v', $command);
+        $this->assertSame(1, substr_count($command, '-vf '));
+        $this->assertStringContainsString('[in]crop=320:180:0:0[p0];[p0][watermark] overlay=0:0 [out]', $command);
     }
 
     public function testSaveAppliesFilters()
