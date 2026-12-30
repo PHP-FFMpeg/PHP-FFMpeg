@@ -18,6 +18,9 @@ class FiltersCollectionTest extends TestCase
 
         $coll->add($this->getFilterMock());
         $this->assertCount(2, $coll);
+
+        $coll->add(new SimpleFilter(['a'], 10));
+        $this->assertCount(3, $coll);
     }
 
     public function testIterator()

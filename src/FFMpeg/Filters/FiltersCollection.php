@@ -38,7 +38,8 @@ class FiltersCollection implements \Countable, \IteratorAggregate
             return 0;
         }
 
-        return count(call_user_func_array('array_merge', array_values($this->filters)));
+        // Exclude the priority groups themselves from the recursive count.
+        return count($this->filters, COUNT_RECURSIVE) - count($this->filters);
     }
 
     /**
