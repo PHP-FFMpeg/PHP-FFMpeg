@@ -113,19 +113,11 @@ class ExtractMultipleFramesFilter implements VideoFilterInterface
             }
 
             // Get the number of frames per second we have to extract.
-            if (false !== preg_match('/(\d+)(?:\s*)([\+\-\*\/])(?:\s*)(\d+)/', $this->frameRate, $matches)) {
-                $operator = $matches[2];
-
-                switch ($operator) {
-                    case '/':
-                        $nbFramesPerSecond = $matches[1] / $matches[3];
-                        break;
-
-                    default:
-                        throw new InvalidArgumentException('The frame rate is not a proper division: '.$this->frameRate);
-                        break;
-                }
+            if (1 !== preg_match('#(\d+)\s*([+*/-])\s*(\d+)#', $this->frameRate, $matches)
+                || '/' !== $matches[2] || 0 === (int) $matches[3]) {
+                throw new InvalidArgumentException('The frame rate is not a proper division: '.$this->frameRate);
             }
+            $nbFramesPerSecond = $matches[1] / $matches[3];
 
             // Set the number of digits to use in the exported filenames
             $nbImages = ceil($duration * $nbFramesPerSecond);

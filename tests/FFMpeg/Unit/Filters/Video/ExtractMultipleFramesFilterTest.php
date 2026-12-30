@@ -64,6 +64,25 @@ class ExtractMultipleFramesFilterTest extends TestCase
         ];
     }
 
+    /**
+     * @dataProvider provideInvalidFrameRates
+     */
+    public function testInvalidFrameRate($rate)
+    {
+        $video = $this->getVideoMock();
+        $video->method('getStreams')->willReturn(new StreamCollection());
+        $format = $this->createMock(\FFMpeg\Format\VideoInterface::class);
+        $filter = new ExtractMultipleFramesFilter($rate);
+
+        $this->expectException(\FFMpeg\Exception\InvalidArgumentException::class);
+        $filter->apply($video, $format);
+    }
+
+    public static function provideInvalidFrameRates()
+    {
+        return [['bad'], ['1/0'], ['1 / 00'], ['1+2']];
+    }
+
     public function testInvalidFrameFileType()
     {
         $this->expectException('\FFMpeg\Exception\InvalidArgumentException');
