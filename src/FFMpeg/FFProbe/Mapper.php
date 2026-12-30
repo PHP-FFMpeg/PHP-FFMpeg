@@ -43,7 +43,7 @@ class Mapper implements MapperInterface
     {
         $streams = new StreamCollection();
 
-        foreach ($data['streams'] as $properties) {
+        foreach ($data['streams'] ?? [] as $properties) {
             $streams->add(new Stream($properties));
         }
 

@@ -34,6 +34,7 @@ class MapperTest extends TestCase
 
         return [
             [FFProbe::TYPE_FORMAT, $format, new Format($format['format'])],
+            [FFProbe::TYPE_STREAMS, [], new StreamCollection()],
             [FFProbe::TYPE_STREAMS, $streams, new StreamCollection(array_map(function ($streamData) {
                 return new Stream($streamData);
             }, $streams['streams']))],
