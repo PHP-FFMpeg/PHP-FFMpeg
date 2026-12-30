@@ -2,6 +2,8 @@
 
 namespace Tests\FFMpeg\Unit\Media;
 
+use Alchemy\BinaryDriver\Configuration;
+use FFMpeg\Format\Video\WebM;
 use FFMpeg\Media\Concat;
 use Mockery;
 use Spatie\TemporaryDirectory\TemporaryDirectory;
@@ -141,6 +143,20 @@ class ConcatTest extends AbstractMediaTestCase
 
         $concat = new Concat([__FILE__, 'concat-2.mp4'], $driver, $ffprobe);
         $this->assertSame($concat, $concat->saveFromDifferentCodecs($format, $pathfile));
+    }
+
+    public function testDifferentCodecsUsesFormatOptionsAndThreads()
+    {
+        $driver = $this->getFFMpegDriverMock();
+        $driver->method('getConfiguration')->willReturn(new Configuration(['ffmpeg.threads' => 3]));
+        $driver->expects($this->once())->method('command')->with($this->callback(function ($commands) {
+            $this->assertStringContainsString('-f webm -threads 3 -vcodec libvpx-vp9 -acodec libvorbis', implode(' ', $commands));
+
+            return true;
+        }));
+
+        $concat = new Concat(['a.mp4', 'b.mkv'], $driver, $this->getFFProbeMock());
+        $concat->saveFromDifferentCodecs(new WebM('libvorbis', 'libvpx-vp9'), 'out.webm');
     }
 
     public function provideSaveFromDifferentCodecsOptions()
