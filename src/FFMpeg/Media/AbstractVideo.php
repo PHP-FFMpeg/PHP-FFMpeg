@@ -218,9 +218,9 @@ abstract class AbstractVideo extends Audio
 
         // Merge Filters into one command
         $videoFilterVars = $videoFilterProcesses = [];
-        for ($i = 0; $i < count($commands); ++$i) {
+        for ($i = 0, $count = count($commands); $i < $count; ++$i) {
             $command = $commands[$i];
-            if ('-vf' === $command) {
+            if ('-vf' === $command || '-filter:v' === $command) {
                 $commandSplits = explode(';', $commands[$i + 1]);
                 if (1 == count($commandSplits)) {
                     $commandSplit = $commandSplits[0];
