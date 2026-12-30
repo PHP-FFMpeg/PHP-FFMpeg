@@ -60,6 +60,23 @@ class VideoProgressListenerTest extends TestCase
         $this->assertEquals(2, $n);
     }
 
+    public function testInvalidSourceDurationSkipsProgress()
+    {
+        foreach (['0', 'N/A', '-1'] as $duration) {
+            $ffprobe = $this->getFFProbeMock();
+            $ffprobe->method('format')->willReturn(new Format(['size' => 1024, 'duration' => $duration]));
+            $listener = new VideoProgressListener($ffprobe, __FILE__, 1, 1);
+            $reported = false;
+            $listener->on('progress', function () use (&$reported) {
+                $reported = true;
+            });
+
+            $listener->handle('err', 'size=1kB time=00:00:01.00 bitrate=8kbits/s');
+            $listener->handle('err', 'size=2kB time=00:00:02.00 bitrate=8kbits/s');
+            $this->assertFalse($reported);
+        }
+    }
+
     public function provideData()
     {
         return [
