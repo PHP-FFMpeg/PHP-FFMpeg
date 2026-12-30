@@ -16,7 +16,6 @@ use Alchemy\BinaryDriver\Exception\InvalidArgumentException;
 use FFMpeg\Driver\FFMpegDriver;
 use FFMpeg\Exception\RuntimeException;
 use FFMpeg\FFProbe;
-use FFMpeg\Filters\Audio\SimpleFilter;
 use FFMpeg\Filters\Concat\ConcatFilterInterface;
 use FFMpeg\Filters\Concat\ConcatFilters;
 use FFMpeg\Format\AudioInterface;
@@ -202,22 +201,19 @@ class Concat extends AbstractMediaType
         $commands[] = '-map';
         $commands[] = '[a]';
 
-        // Prepare the filters
-        $filters = clone $this->filters;
-        $filters->add(new SimpleFilter($format->getExtraParams(), 10));
+        $commands = array_merge($commands, $format->getExtraParams());
 
         if ($this->driver->getConfiguration()->has('ffmpeg.threads')) {
-            $filters->add(new SimpleFilter(['-threads', $this->driver->getConfiguration()->get('ffmpeg.threads')]));
+            $commands[] = '-threads';
+            $commands[] = $this->driver->getConfiguration()->get('ffmpeg.threads');
         }
-        if ($format instanceof VideoInterface) {
-            if (null !== $format->getVideoCodec()) {
-                $filters->add(new SimpleFilter(['-vcodec', $format->getVideoCodec()]));
-            }
+        if ($format instanceof VideoInterface && null !== $format->getVideoCodec()) {
+            $commands[] = '-vcodec';
+            $commands[] = $format->getVideoCodec();
         }
-        if ($format instanceof AudioInterface) {
-            if (null !== $format->getAudioCodec()) {
-                $filters->add(new SimpleFilter(['-acodec', $format->getAudioCodec()]));
-            }
+        if ($format instanceof AudioInterface && null !== $format->getAudioCodec()) {
+            $commands[] = '-acodec';
+            $commands[] = $format->getAudioCodec();
         }
 
         // Add the filters
