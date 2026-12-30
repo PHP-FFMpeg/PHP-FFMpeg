@@ -63,9 +63,14 @@ class ProcessRunner implements ProcessRunnerInterface
         try {
             $process->run($this->buildCallback($listeners));
         } catch (RuntimeException $e) {
+            $errorOutput = $process->isStarted() ? $process->getErrorOutput() : $e->getMessage();
             if (!$bypassErrors) {
-                $this->doExecutionFailure($process->getCommandLine(), $process->getErrorOutput(), $e);
+                $this->doExecutionFailure($process->getCommandLine(), $errorOutput, $e);
             }
+
+            $this->logger->error($this->createErrorMessage($process->getCommandLine(), $errorOutput));
+
+            return;
         }
 
         if (!$bypassErrors && !$process->isSuccessful()) {

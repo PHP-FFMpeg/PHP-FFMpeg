@@ -93,6 +93,8 @@ class ProcessRunnerTest extends BinaryDriverTestCase
         $process->expects($this->once())
             ->method('run')
             ->will($this->throwException($exception));
+        $process->method('isStarted')->willReturn(false);
+        $process->expects($this->never())->method('getErrorOutput');
 
         $logger
             ->expects($this->once())
@@ -105,7 +107,8 @@ class ProcessRunnerTest extends BinaryDriverTestCase
             $runner->run($process, new \SplObjectStorage(), false);
             $this->fail('An exception should have been raised');
         } catch (ExecutionFailureException $e) {
-            $this->assertEquals($exception, $e->getPrevious());
+            $this->assertSame($exception, $e->getPrevious());
+            $this->assertSame($exception->getMessage(), $e->getErrorOutput());
         }
     }
 
@@ -138,6 +141,8 @@ class ProcessRunnerTest extends BinaryDriverTestCase
         $process->expects($this->once())
             ->method('run')
             ->will($this->throwException($exception));
+        $process->method('isStarted')->willReturn(false);
+        $process->expects($this->never())->method('getErrorOutput');
 
         $logger
             ->expects($this->once())
