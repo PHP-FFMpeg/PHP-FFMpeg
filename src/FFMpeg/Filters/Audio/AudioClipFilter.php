@@ -79,8 +79,10 @@ class AudioClipFilter implements AudioFilterInterface
             $commands[] = (string) $this->duration;
         }
 
-        $commands[] = '-acodec';
-        $commands[] = 'copy';
+        if (null === $format->getAudioCodec() && null === $format->getAudioChannels() && null === $format->getAudioKiloBitrate()) {
+            $commands[] = '-acodec';
+            $commands[] = 'copy';
+        }
 
         return $commands;
     }
