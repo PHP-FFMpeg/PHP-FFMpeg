@@ -3,6 +3,7 @@
 namespace Tests\FFMpeg\Unit\Media;
 
 use FFMpeg\Exception\RuntimeException;
+use FFMpeg\Format\Audio\Mp3;
 use FFMpeg\Media\Audio;
 
 class AudioTest extends AbstractStreamableTestCase
@@ -14,6 +15,20 @@ class AudioTest extends AbstractStreamableTestCase
 
         $audio = new Audio(__FILE__, $driver, $ffprobe);
         $this->assertInstanceOf('FFMpeg\Filters\Audio\AudioFilters', $audio->filters());
+    }
+
+    public function testCustomFiltersRunInOrder()
+    {
+        $driver = $this->getFFMpegDriverMock();
+        $driver->method('getConfiguration')->willReturn($this->getConfigurationMock());
+        $audio = new Audio('in.mp3', $driver, $this->getFFProbeMock());
+        $audio->filters()->custom('volume=0.1')->custom('areverse')->addMetadata(['title' => 'Test']);
+
+        $command = $audio->getFinalCommand(new Mp3(), 'out.mp3');
+
+        $this->assertSame(1, substr_count($command, '-af '));
+        $this->assertStringContainsString('-af volume=0.1,areverse', $command);
+        $this->assertStringContainsString('-metadata title=Test', $command);
     }
 
     public function testAddFiltersAddsAFilter()

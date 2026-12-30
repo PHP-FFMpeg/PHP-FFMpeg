@@ -115,8 +115,19 @@ class Audio extends AbstractStreamableMedia
             $filters->add(new SimpleFilter(['-acodec', $format->getAudioCodec()]));
         }
 
+        $audioFilterIndex = null;
         foreach ($filters as $filter) {
-            $commands = array_merge($commands, $filter->apply($this, $format));
+            $params = $filter->apply($this, $format);
+            $isAudioFilter = 2 === count($params) && '-af' === ($params[0] ?? null) && isset($params[1]);
+            if ($isAudioFilter && null !== $audioFilterIndex) {
+                $commands[$audioFilterIndex] .= ','.$params[1];
+                continue;
+            }
+
+            $commands = array_merge($commands, $params);
+            if ($isAudioFilter) {
+                $audioFilterIndex = array_key_last($commands);
+            }
         }
 
         if (null !== $format->getAudioKiloBitrate()) {
